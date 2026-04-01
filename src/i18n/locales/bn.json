@@ -1,0 +1,15 @@
+{
+  "dashboard": {
+    "title": "আমার আবেদনগুলি",
+    "newApplication": "নতুন আবেদন",
+    "approved": "অনুমোদিত",
+    "pending": "অপেক্ষমান",
+    "rejected": "প্রত্যাখ্যাত"
+  },
+  "buttons": {
+    "submit": "জমা দিন",
+    "cancel": "বাতিল করুন",
+    "next": "পরবর্তী",
+    "previous": "পূর্ববর্তী"
+  }
+}

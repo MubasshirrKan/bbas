@@ -1,0 +1,15 @@
+{
+  "dashboard": {
+    "title": "My Applications",
+    "newApplication": "New Application",
+    "approved": "Approved",
+    "pending": "Pending",
+    "rejected": "Rejected"
+  },
+  "buttons": {
+    "submit": "Submit",
+    "cancel": "Cancel",
+    "next": "Next",
+    "previous": "Previous"
+  }
+}

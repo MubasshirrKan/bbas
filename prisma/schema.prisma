@@ -1,0 +1,172 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id           String   @id @default(uuid())
+  email        String?  @unique
+  phone        String?  @unique
+  passwordHash String
+  userType     String   // "OWNER", "OFFICER", "ADMIN"
+  authorityId  String?
+  createdDate  DateTime @default(now())
+
+  authority  Authority? @relation(fields: [authorityId], references: [id])
+  applications BuildingApplication[]
+  sentCommunications Communication[] @relation("SentCommunications")
+  receivedCommunications Communication[] @relation("ReceivedCommunications")
+  auditLogs AuditLog[]
+  notifications NotificationQueue[]
+  batchAnalyses BatchAnalysis[]
+}
+
+model Authority {
+  id               String   @id @default(uuid())
+  name             String
+  city             String
+  jurisdictionArea String
+
+  users            User[]
+}
+
+model BuildingApplication {
+  id               String   @id @default(uuid())
+  applicationNumber String  @unique // e.g. RAJ-001
+  ownerId          String
+  projectName      String
+  status           String   // DRAFT, SUBMITTED, APPROVED, REJECTED, PENDING
+  createdDate      DateTime @default(now())
+  approvalDate     DateTime?
+
+  owner            User     @relation(fields: [ownerId], references: [id])
+  documents        Document[]
+  workflowStages   WorkflowStage[]
+  objections       Objection[]
+  greenInitiatives GreenInitiative[]
+  communications   Communication[]
+}
+
+model Document {
+  id               String   @id @default(uuid())
+  applicationId    String
+  documentType     String   // LAND_DEED, SITE_PLAN, etc.
+  filePath         String
+  complianceScore  Int?
+  status           String
+
+  application      BuildingApplication @relation(fields: [applicationId], references: [id])
+  fileMetadata     FileMetadata?
+  aiAnalysis       AiAnalysis?
+}
+
+model WorkflowStage {
+  id               String   @id @default(uuid())
+  applicationId    String
+  stageNumber      Int
+  stageName        String
+  status           String
+  assignedTo       String?
+  startDate        DateTime @default(now())
+  endDate          DateTime?
+
+  application      BuildingApplication @relation(fields: [applicationId], references: [id])
+}
+
+model Objection {
+  id               String   @id @default(uuid())
+  applicationId    String
+  objectionType    String
+  description      String
+  severity         String
+  status           String
+  createdDate      DateTime @default(now())
+
+  application      BuildingApplication @relation(fields: [applicationId], references: [id])
+}
+
+model GreenInitiative {
+  id               String   @id @default(uuid())
+  applicationId    String
+  initiativeType   String
+  taxReduction     Float?
+  details          String?
+
+  application      BuildingApplication @relation(fields: [applicationId], references: [id])
+}
+
+model Communication {
+  id               String   @id @default(uuid())
+  applicationId    String
+  fromUserId       String
+  toUserId         String
+  messageType      String
+  body             String
+  createdDate      DateTime @default(now())
+
+  application      BuildingApplication @relation(fields: [applicationId], references: [id])
+  fromUser         User @relation("SentCommunications", fields: [fromUserId], references: [id])
+  toUser           User @relation("ReceivedCommunications", fields: [toUserId], references: [id])
+}
+
+model AuditLog {
+  id               String   @id @default(uuid())
+  userId           String
+  action           String
+  resourceType     String
+  timestamp        DateTime @default(now())
+
+  user             User @relation(fields: [userId], references: [id])
+}
+
+model NotificationQueue {
+  id               String   @id @default(uuid())
+  userId           String
+  message          String
+  status           String
+  createdDate      DateTime @default(now())
+
+  user             User @relation(fields: [userId], references: [id])
+}
+
+model ApiLog {
+  id               String   @id @default(uuid())
+  endpoint         String
+  method           String
+  responseTime     Int?
+  statusCode       Int?
+  timestamp        DateTime @default(now())
+}
+
+model FileMetadata {
+  id               String   @id @default(uuid())
+  documentId       String   @unique
+  fileHash         String?
+  fileSize         Int?
+  mimeType         String?
+
+  document         Document @relation(fields: [documentId], references: [id])
+}
+
+model AiAnalysis {
+  id               String   @id @default(uuid())
+  documentId       String   @unique
+  complianceScore  Int?
+  issuesJson       String?
+  summary          String?
+
+  document         Document @relation(fields: [documentId], references: [id])
+}
+
+model BatchAnalysis {
+  id                   String   @id @default(uuid())
+  userId               String
+  applicationIdsJson   String
+  analysisSummary      String?
+  createdDate          DateTime @default(now())
+
+  user                 User @relation(fields: [userId], references: [id])
+}
